@@ -9,8 +9,8 @@ const manifest = JSON.parse(await read("site-manifest.json"));
 const routeFile = route => route === "/" ? "index.html" : route.replace(/^\/+|\/+$/g, "") + "/index.html";
 const pages = new Map(await Promise.all(manifest.routes.map(async route => [route, await read(routeFile(route))])));
 
-test("all ten current pages are exported from one reviewed revision", () => {
-  assert.equal(pages.size, 10);
+test("all eleven current pages are exported from one reviewed revision", () => {
+  assert.equal(pages.size, 11);
   assert.match(manifest.sourceRevision, /^[a-f0-9]{40}$/);
   for (const [route, html] of pages) {
     assert.match(html, /Generated from claire-wang-portfolio/, route);
@@ -92,7 +92,7 @@ test("homepage includes the current work and removes retired content", () => {
   const html = pages.get("/");
   for (const text of ["Thesis work", "Bayesian optimization", "Clinical research", "Seeking full-time roles beginning June 2027",
     "Inference from stochastic gradient descent for U-statistics", "High-dimensional inference for U-statistic models",
-    "I work on safe multi-objective Bayesian optimization.",
+    "Safe multi-objective optimization with a declared model family",
     "Bayesian Optimization for Dose Finding with Two Agents", "Emory COVID-19 Health Equity Dashboard", "MSPH thesis"])
     assert.ok(html.includes(text), text);
   assert.ok(html.indexOf("Inference from stochastic gradient descent") < html.indexOf("High-dimensional inference for U-statistic models"));
@@ -162,9 +162,11 @@ test("high-dimensional research publishes current scope and aggregate evidence w
 });
 
 test("research pages preserve results, interactive controls and release boundaries", () => {
-  assert.ok(!pages.has("/research/safe-multi-objective-optimization"));
-  assert.ok(!Object.keys(manifest.files).some(file => /safe-mobo|safe-multi-objective-optimization/.test(file)));
-  for (const html of pages.values()) assert.doesNotMatch(html, /safe-multi-objective-optimization|certified hypervolume/i);
+  const safe = pages.get("/research/safe-multi-objective-optimization");
+  assert.ok(safe, "safe MOBO page exported");
+  for (const text of ["Manuscript in preparation", "Results will be reported here when the comparison is complete",
+    "The Price of Safety in Multi-Objective Optimization", "advisor approval"]) assert.ok(safe.includes(text), text);
+  for (const html of pages.values()) assert.doesNotMatch(html, /certified hypervolume|Two Costs of Certifying|narrow-access benchmark/i);
   const low = pages.get("/research/computation-aware-inference");
   for (const text of ["without a prespecified likelihood model", "58.8% of estimated total variance", "6.6% at BT/n = 20",
     "95.05%", "94.25%", "Small markers: individual coefficients", "No connecting lines or error bars are shown",
@@ -232,6 +234,7 @@ test("research pages preserve results, interactive controls and release boundari
   for (const route of [
     "/research/computation-aware-inference",
     "/research/high-dimensional-inference",
+    "/research/safe-multi-objective-optimization",
     "/research/sma-treatment-comparisons",
   ]) {
     const html = pages.get(route);

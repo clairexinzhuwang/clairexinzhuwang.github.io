@@ -21,7 +21,8 @@ if (git("rev-parse", "HEAD") !== approvedRevision || git("status", "--porcelain"
 const origin = "https://clairexinzhuwang.github.io";
 const sourceOrigin = "https://xinzhu-claire-wang.nhz2d6wgt7.chatgpt.site";
 const routes = ["/", "/research", "/research/computation-aware-inference",
-  "/research/high-dimensional-inference", "/research/bayesian-dose-finding",
+  "/research/high-dimensional-inference", "/research/safe-multi-objective-optimization",
+  "/research/bayesian-dose-finding",
   "/research/sma-treatment-comparisons",
   "/product", "/health", "/code", "/talks"];
 const stage = await mkdtemp(join(tmpdir(), "reviewed-portfolio-"));
