@@ -62,7 +62,7 @@ test("search engines receive canonical identity and discovery files", async () =
   const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]).sort();
   const expected = manifest.routes.filter(route => route !== "/health").map(route => origin + (route === "/" ? "/" : route + "/")).sort();
   assert.deepEqual(listed, expected);
-  assert.match(sitemap, /research\/bayesian-dose-finding\/<\/loc><lastmod>2026-10-08<\/lastmod>/);
+  assert.match(sitemap, /research\/bayesian-dose-finding\/<\/loc><lastmod>2026-12-06<\/lastmod>/);
 });
 
 test("local navigation, anchors, scripts and styles resolve on static hosting", async () => {
@@ -94,7 +94,7 @@ test("homepage includes the current work and removes retired content", () => {
   for (const text of ["Thesis work", "Bayesian optimization", "Clinical research", "Seeking full-time roles beginning June 2027",
     "Inference from stochastic gradient descent for U-statistics", "High-dimensional inference with general U-statistic scores without outcome sparsity",
     "Safe multi-objective optimization with a declared model family",
-    "Bayesian Optimization for Dose Finding with Two Agents", "Emory COVID-19 Health Equity Dashboard", "MSPH thesis"])
+    "Bayesian Optimization for Two-Agent Dose Finding at Matched Safety", "Emory COVID-19 Health Equity Dashboard", "MSPH thesis"])
     assert.ok(html.includes(text), text);
   assert.ok(html.indexOf("Inference from stochastic gradient descent") < html.indexOf("High-dimensional inference with general U-statistic scores without outcome sparsity"));
   assert.match(html, /<a href="\/research\/high-dimensional-inference#false-positives"[^>]*><img src="\/research\/previews\/highdim-principle\.svg"/);
@@ -262,6 +262,21 @@ test("research pages preserve results, interactive controls and release boundari
   assert.match(dose, /"codeRepository":"https:\/\/github\.com\/clairexinzhuwang\/dose-combination-bo"/);
   assert.doesNotMatch(dose, /Unpublished manuscript|data-private-research-preview="true"/i);
   assert.match(pages.get("/code"), /dose-combination-bo/);
+});
+
+test("dose-finding pages show the matched-safety revision", async () => {
+  const dose = pages.get("/research/bayesian-dose-finding");
+  assert.match(dose, /<h1>Bayesian Optimization for Two-Agent Dose Finding at Matched Safety<\/h1>/);
+  assert.match(dose, /Revised preprint in preparation/);
+  const figure = dose.match(/<figure class="visual-figure">[\s\S]*?<\/figure>/)?.[0];
+  assert.ok(figure, "matched-safety figure");
+  assert.match(figure, /href="\/research\/dose-matched-safety\.svg"/);
+  assert.match(figure, /<img src="\/research\/dose-matched-safety\.svg"/);
+  assert.match(await read("research/dose-matched-safety.svg"), /prefers-reduced-motion/);
+  for (const route of ["/", "/research", "/research/bayesian-dose-finding"]) {
+    assert.ok(pages.get(route).includes("Bayesian Optimization for Two-Agent Dose Finding at Matched Safety"), route);
+    assert.doesNotMatch(pages.get(route), /7\.46 events\/hour|0\.91 events\/hour|knowledge-gradient evaluator/, route);
+  }
 });
 
 test("public bundle excludes source, unpublished documents and obsolete assets", async () => {

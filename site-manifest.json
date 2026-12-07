@@ -18,7 +18,8 @@
   "workerSha256": "df60e8d4862edaf7ff3268e9979faebb20f2ac0387f2af9414a6808f3406abef",
   "transformations": [
     "Use the GitHub Pages origin",
-    "Label approved research summaries for public display"
+    "Label approved research summaries for public display",
+    "Dose-finding matched-safety revision of e8f3532 (edited directly in the export) replayed onto this export; not yet in the Site source"
   ],
   "files": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -107,18 +108,19 @@
     "code/index.html": "6b7e267e6e9fe5490825563d4883dac97fc6bbaa19795d830d8fa9c946907fbb",
     "googlec1172d0f4f61b72c.html": "14ff8da1c65ca5f8c9bbe3cab5eea92776eb1e14ae309535dc5d41487fc6dd00",
     "health/index.html": "a96783da3cab37011d13f43135c8a7d8f570bffc2474777861cd05c07e1fa77c",
-    "index.html": "2855650780739c75844cc5eeb409eda0b9ec7d282fb0c60d2da4de728a86de8f",
+    "index.html": "f3fd752b076195e7edd9f00fcb0f79577208ba1484ee11b2928f849d047f7cfa",
     "og.png": "323ca06a64b238193872d2e475c81d53447696f13289b86c1c94c0312e3eb02e",
     "product/index.html": "be8a4002e4264f0afeca7fed2cc9712c85f5b9af7016d026ce775b355ff5425e",
     "research/SIP2026_Wang_Love.pdf": "053115403e2915581a894365b68221452b745f9bfab71f9e4ee853ea38475436",
-    "research/bayesian-dose-finding/index.html": "2bcb3d9e953a5de285b0d473d3841ede6c8f28cb01b4be91a99997aef558f32a",
+    "research/bayesian-dose-finding/index.html": "60399ee8148c23faaa21859ad840a97c186851e03436eb2fd284beeeca2245ef",
     "research/computation-aware-inference/index.html": "4a86449edef653513d1a36fbb001a004dc752117fba5df35a4a09637753d08f3",
+    "research/dose-matched-safety.svg": "5812f19970a585597d3da1205b4416a5ffa36da4f85aa20e15909df5a6188a9a",
     "research/high-dimensional-inference/index.html": "c9cf0306a1341933fbe138a268e7233e58793a12b4e08d30e3bacddb03156620",
     "research/highdim-false-positives.svg": "7f9c786c3e821842953c345381f00d492e6ce5569c0737725c5df9534df00804",
     "research/highdim-kras.svg": "3901f93f5fc476cd5aa9b5ace99a67ee5a9e950b74bbc27c82963b2b1fe037b5",
     "research/highdim-power.svg": "33dcef07f53d63eaab5c1b3c4afadfb73a87464725be3f9cdb590a8a05d0115b",
     "research/highdim-real-data.svg": "3bda0ca9add9cb936f14b2cde578aa975fea22bf2dcde163ae9990942eb835e4",
-    "research/index.html": "c1e79e5ac993a5274e5ed6e2b69c18a861e8afe6645d3bf77cff0633641138b8",
+    "research/index.html": "1879a24c33413f8b8fe4b0109e0770ad51332c80664ca97df559bdb52f97c973",
     "research/previews/dose-contour.svg": "501326abb282dc8076b596432f55788ec2c0489a0981e25c55f55996abf7b44c",
     "research/previews/highdim-principle.svg": "e92c07f08bbd4f815afd9df305f65348fc5251e18091b08dd3e61912504f6b69",
     "research/previews/safe-mobo-reactor.svg": "c3f6fc2c907570f314dc739c0d76f1e34e9a71efb97cbf49ca13a45b3754520d",
@@ -127,7 +129,7 @@
     "research/sma-treatment-comparisons/index.html": "657c533536db5f16029a6f75f4e74d1e15b4c0ff0c6b7685d34deb02c5e83b77",
     "research/v64-figure1.svg": "a5c4bf5bbfe9c8ffcc07931abed05b7e4d5d9b55f93de5171ee64b0db419c33b",
     "robots.txt": "0d546c56b93672f7900e45369ca62881820248a135fd2913c39f9f80af5a4c1f",
-    "sitemap.xml": "782bf91ca3996906020f8709e3987d8412a2df9bf06e9543b26df71f2e502d71",
+    "sitemap.xml": "90cc8da5644deb28b316aa4af2cf9ee212d0868f7299ebe597a09bb8bc16d9ec",
     "talks/index.html": "0c7fc648f4ca4766d52620507fc87b6d03d21e2a9c18a8b4ebe2d85e980717aa"
   }
 }
