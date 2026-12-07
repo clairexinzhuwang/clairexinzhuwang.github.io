@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="226" viewBox="0 0 320 226" role="img" aria-labelledby="title desc">
+<title id="title">False positives under confounding (preview)</title>
+<desc id="desc">Simulation in which X has no effect on Y, with the same data and 5% level for every test. Without confounding, this test rejects in 5.3% of data sets and eight published tests in 2.7% to 5.8%. When the variables that predict X also act on Y, this test rejects in 5.5% and the published tests in 80.6% to 100%.</desc>
+<rect width="320" height="226" fill="#fff"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#243039">
+<text x="160.0" y="22.0" font-size="15" text-anchor="middle" fill="#243039" font-weight="600">False positives under confounding</text>
+<line x1="123.3" x2="123.3" y1="52" y2="150" stroke="#53616b" stroke-width="1.2" stroke-dasharray="4 3"/><text x="123.3" y="46.0" font-size="12" text-anchor="middle" fill="#53616b">5%</text>
+<text x="104.0" y="84.0" font-size="13" text-anchor="end" fill="#243039">no confounding</text>
+<line x1="114.0" x2="300.0" y1="80" y2="80" stroke="#eef1f3" stroke-width="1"/>
+<rect class="published-range" data-design="off30" data-low="0.027" data-high="0.058" x="114.02" y="82" width="15.77" height="10" rx="5" fill="#f47230"/>
+<circle class="rate-dot" data-design="off30" data-test="OUS" data-rate="0.053" cx="123.86" cy="73" r="6" fill="#257de0"/>
+<text x="104.0" y="138.0" font-size="13" text-anchor="end" fill="#243039">confounding</text>
+<line x1="114.0" x2="300.0" y1="134" y2="134" stroke="#eef1f3" stroke-width="1"/>
+<rect class="published-range" data-design="on30" data-low="0.806" data-high="1.000" x="258.92" y="136" width="46.08" height="10" rx="5" fill="#f47230"/>
+<circle class="rate-dot" data-design="on30" data-test="OUS" data-rate="0.055" cx="124.23" cy="127" r="6" fill="#257de0"/>
+<line x1="114.0" x2="300.0" y1="160" y2="160" stroke="#87939b" stroke-width="1"/>
+<line x1="114.0" x2="114.0" y1="160" y2="164" stroke="#87939b" stroke-width="1"/><text x="114.0" y="178.0" font-size="12" text-anchor="middle" fill="#53616b">0%</text>
+<line x1="207.0" x2="207.0" y1="160" y2="164" stroke="#87939b" stroke-width="1"/><text x="207.0" y="178.0" font-size="12" text-anchor="middle" fill="#53616b">50%</text>
+<line x1="300.0" x2="300.0" y1="160" y2="164" stroke="#87939b" stroke-width="1"/><text x="300.0" y="178.0" font-size="12" text-anchor="middle" fill="#53616b">100%</text>
+<text x="207.0" y="195.0" font-size="12" text-anchor="middle" fill="#53616b">false-positive rate</text>
+<circle cx="62" cy="213" r="5.5" fill="#257de0"/><text x="72.0" y="217.0" font-size="12" text-anchor="start" fill="#53616b">this test</text>
+<rect x="138" y="208" width="22" height="10" rx="5" fill="#f47230"/><text x="166.0" y="217.0" font-size="12" text-anchor="start" fill="#53616b">eight published tests</text>
+</g></svg>

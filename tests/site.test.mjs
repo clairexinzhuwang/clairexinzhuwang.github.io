@@ -31,7 +31,8 @@ test("every exported file matches the synchronized bundle", async () => {
 test("search engines receive canonical identity and discovery files", async () => {
   const origin = "https://clairexinzhuwang.github.io";
   for (const [route, html] of pages) {
-    const canonical = origin + (route === "/" ? "" : route + "/");
+    // /health only points to the Research page, where its former content now lives.
+    const canonical = origin + (route === "/" ? "" : route === "/health" ? "/research/" : route + "/");
     assert.ok(html.includes('<link rel="canonical" href="' + canonical + '"/>'), route);
     assert.match(html, /<meta name="robots" content="index, follow"\/>/, route);
   }
@@ -59,7 +60,7 @@ test("search engines receive canonical identity and discovery files", async () =
 
   const sitemap = await read("sitemap.xml");
   const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]).sort();
-  const expected = manifest.routes.map(route => origin + (route === "/" ? "/" : route + "/")).sort();
+  const expected = manifest.routes.filter(route => route !== "/health").map(route => origin + (route === "/" ? "/" : route + "/")).sort();
   assert.deepEqual(listed, expected);
   assert.match(sitemap, /research\/bayesian-dose-finding\/<\/loc><lastmod>2026-10-08<\/lastmod>/);
 });
@@ -91,73 +92,74 @@ test("local navigation, anchors, scripts and styles resolve on static hosting", 
 test("homepage includes the current work and removes retired content", () => {
   const html = pages.get("/");
   for (const text of ["Thesis work", "Bayesian optimization", "Clinical research", "Seeking full-time roles beginning June 2027",
-    "Inference from stochastic gradient descent for U-statistics", "High-dimensional inference for U-statistic models",
+    "Inference from stochastic gradient descent for U-statistics", "High-dimensional inference with general U-statistic scores without outcome sparsity",
     "Safe multi-objective optimization with a declared model family",
     "Bayesian Optimization for Dose Finding with Two Agents", "Emory COVID-19 Health Equity Dashboard", "MSPH thesis"])
     assert.ok(html.includes(text), text);
-  assert.ok(html.indexOf("Inference from stochastic gradient descent") < html.indexOf("High-dimensional inference for U-statistic models"));
+  assert.ok(html.indexOf("Inference from stochastic gradient descent") < html.indexOf("High-dimensional inference with general U-statistic scores without outcome sparsity"));
+  assert.match(html, /<a href="\/research\/high-dimensional-inference#false-positives"[^>]*><img src="\/research\/previews\/highdim-principle\.svg"/);
   assert.doesNotMatch(html, /research\/previews\/highdim-results\.svg|High-Dimensional Pairwise U-Statistic M-Estimation/);
   assert.doesNotMatch(html, /Randomized Campaign Analysis|replay-corrected|email-campaign-experiment/);
   for (const page of pages.values()) assert.doesNotMatch(page, /AAAI/);
 });
 
-test("high-dimensional research publishes current scope and aggregate evidence without private methods", async () => {
+test("high-dimensional research publishes three results with figures and scope, without private methods", async () => {
   const html = pages.get("/research/high-dimensional-inference");
-  const numericHtml = html.replace(/<!--[\s\S]*?-->/g, '');
-  assert.match(html, /<h1>High-dimensional inference for U-statistic models<\/h1>/);
+  const text = html.replace(/<!--[\s\S]*?-->/g, '');
+  assert.ok(html.includes("<h1>High-dimensional inference with general U-statistic scores without outcome sparsity</h1>"));
   assert.match(html, /class="[^"]*highdim-page/);
-  assert.match(html, /prespecified/i);
-  assert.match(html, /population/i);
-  assert.match(html, /(?:without|does not require|not requir)[^<.]*exact[^<.]*support recovery/i);
-  assert.match(html, /id="scope"/);
-  assert.match(html, /asymptotic/i);
-  assert.match(html, /fixed.order/i);
-  assert.match(html, /pairwise rank.regression/i);
-  assert.doesNotMatch(numericHtml, /1,?817|1,?900|95\.6%/);
-  const evidence = html.match(/<section\b[^>]*id="evaluation"[^>]*>[\s\S]*?<\/section>/)?.[0];
-  assert.ok(evidence);
-  const graphic = evidence.match(/<a\b[^>]*href="\/research\/highdim-joint-coverage\.svg"[^>]*>[\s\S]*?<\/a>/)?.[0];
-  assert.ok(graphic, 'one result graphic links to its original full-size SVG');
-  assert.match(graphic, /target="_blank"/);
-  assert.match(graphic, /rel="noreferrer"/);
-  const image = graphic.match(/<img\b[^>]*>/)?.[0];
-  assert.ok(image);
-  assert.match(image, /src="\/research\/highdim-joint-coverage\.svg"/);
-  assert.match(image, /\bwidth="480"/);
-  assert.match(image, /\bheight="250"/);
-  assert.match(image, /alt="[^"]*coverage[^"]*"/i);
-  assert.equal((evidence.match(/<img\b/g) ?? []).length, 1);
-  assert.match(evidence, /joint coverage/i);
-  const svg = await read('research/highdim-joint-coverage.svg');
-  assert.match(svg, /viewBox="0 0 480 250"/);
-  const dots = svg.match(/<circle\b[^>]*class="coverage-dot"[^>]*>/g) ?? [];
-  assert.equal(dots.length, 20);
-  const rates = dots.map(dot => Number(dot.match(/\bdata-coverage="([^"]+)"/)?.[1])).sort((a, b) => a - b);
-  assert.deepEqual(rates, [.92, .92, .93, .93, .93, .93, .94, .94, .94, .96, .96, .96, .96, .97, .98, .98, .98, .99, 1, 1]);
-  assert.match(svg, /<line\b[^>]*class="coverage-reference"/);
-  assert.match(svg, /<line\b[^>]*class="coverage-reference"[^>]*data-coverage="0\.95"/);
-  assert.match(svg, /stroke-dasharray/);
-  for (const label of ['90%', '95%', '100%']) assert.ok(svg.includes(label));
-  assert.doesNotMatch(svg, /class="[^"]*(?:error-bar|whisker|confidence-band)[^"]*"|X-only|three-vector|four-vector|nodewise|Hessian adjustment|AR\(0\.|equicorrelation|cancellation/i);
-  const context = evidence.match(/<details\b[^>]*>[\s\S]*?<\/details>/)?.[0];
-  assert.ok(context, 'study context stays available in a native disclosure');
-  assert.doesNotMatch(context, /^<details\b[^>]*\bopen(?:[\s=>])/);
-  assert.match(context.replace(/<!--[\s\S]*?-->/g, ''), /50\s+or\s+100/);
-  assert.match(context, /Small differences should not be overinterpreted/);
-  assert.match(context, /100% coverage is not exact calibration/);
-  assert.match(context, /Monte Carlo uncertainty intervals are not shown/);
-  assert.match(evidence, /Dots show observed coverage, not confidence intervals/);
-  assert.match(evidence, /(?:reported|summary|summaries)/i);
-  assert.match(evidence, /(?:varied|varies|vary|range|design|settings?)/i);
-  assert.doesNotMatch(html, /99\.99%|95\.4%|90\.1%|stock-signals|id="walkthrough"|<math\b|class="katex"|<select\b|<input\b|<canvas\b|<svg\b/);
-  assert.doesNotMatch(html, /tail-averaged SGD|adaptive-cap|known.count reference|High-dimensional inference walkthrough|X-only|learned subspace|three-vector|four-vector|Hessian adjustment|Hessian-based direction|nodewise|FISTA|coordinate descent|overlap.based|Bonferroni|Gaussian Monte Carlo draws approximate/i);
+  assert.match(html, /data-reviewed-research-summary="true"/);
+  assert.match(html, /rank regression and win ratios/);
+  assert.equal((html.match(/<ol class="highdim-points">[\s\S]*?<\/ol>/)?.[0].match(/<li\b/g) ?? []).length, 3);
+  for (const [section, file, width, height] of [
+    ['false-positives', 'highdim-false-positives.svg', 700, 300], ['power', 'highdim-power.svg', 700, 352],
+    ['real-data', 'highdim-kras.svg', 700, 424], ['real-data', 'highdim-real-data.svg', 640, 302]]) {
+    const block = html.match(new RegExp('<section\\b[^>]*id="' + section + '"[^>]*>[\\s\\S]*?<\\/section>'))?.[0];
+    assert.ok(block, section);
+    const src = '/research/' + file;
+    const link = block.match(new RegExp('<a\\b[^>]*href="' + src.replaceAll('.', '\\.') + '"[^>]*>[\\s\\S]*?<\\/a>'))?.[0];
+    assert.ok(link, file);
+    assert.match(link, /target="_blank"/);
+    const image = link.match(/<img\b[^>]*>/)?.[0];
+    assert.ok(image?.includes('src="' + src + '"') && image.includes('width="' + width + '"') && image.includes('height="' + height + '"'), file);
+    assert.match(image, /alt="[^"]{80,}"/);
+    const svg = await read(src.slice(1));
+    assert.match(svg, new RegExp('viewBox="0 0 ' + width + ' ' + height + '"'));
+    assert.match(svg, /<desc id="desc">[^<]{80,}<\/desc>/);
+  }
+  assert.match(await read('research/highdim-kras.svg'), /prefers-reduced-motion/);
+  const scope = html.match(/<section\b[^>]*id="scope"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(scope);
+  assert.match(scope, /chosen after exploratory trials/);
+  assert.match(scope, /asymptotic/);
+  assert.match(scope, /this one included/);
+  const details = scope.match(/<details\b[^>]*>[\s\S]*?<\/details>/)?.[0];
+  assert.ok(details);
+  assert.doesNotMatch(details, /^<details\b[^>]*\bopen(?:[\s=>])/);
+  assert.match(details, /authors’ code and settings where available/);
+  assert.match(details, /Not every design meets each test’s conditions/);
+  assert.match(text, /Without confounding/);
+  assert.doesNotMatch(text, /keeps? (?:its|the) (?:nominal )?level|\binvalid\b|\bvalid test|lack of a sparse|dense outcome model/i);
+  assert.doesNotMatch(html, /<math\b|class="katex"|<select\b|<input\b|<canvas\b|<svg\b|id="walkthrough"/);
+  assert.doesNotMatch(html, /tail-averaged SGD|adaptive-cap|known.count reference|High-dimensional inference walkthrough|X-only|learned subspace|three-vector|four-vector|Hessian adjustment|Hessian-based direction|nodewise|FISTA|coordinate descent|overlap.based|Bonferroni|Gaussian Monte Carlo draws approximate|orthogonali[sz]|cross-fit|Hoeffding|lasso|penali[sz]ed|selected regression|degenerate/i);
   for (const route of ['/', '/research', '/code']) {
-    assert.doesNotMatch(pages.get(route), /High-Dimensional Pairwise U-Statistic M-Estimation|Support Recovery and Post-Recovery|99\.99%|Joint success ·|high-dimensional-inference#walkthrough|research\/previews\/highdim-results\.svg/);
+    assert.doesNotMatch(pages.get(route), /High-Dimensional Pairwise U-Statistic M-Estimation|Support Recovery and Post-Recovery|99\.99%|Joint success ·|high-dimensional-inference#walkthrough|research\/previews\/highdim-results\.svg|highdim-joint-coverage/);
   }
   const forbidden = /High-Dimensional Pairwise U-Statistic M-Estimation|tail-averaged SGD|adaptive-cap|candidate_contains|cov_sandwich|cov_pooled|X-only|learned subspace|three-vector|four-vector|Hessian adjustment|Hessian-based direction|nodewise|FISTA|coordinate descent|Ustat_Professor_|FINAL_RESULTS_2026-10-30/i;
   for (const file of Object.keys(manifest.files)) {
-    assert.doesNotMatch(file, /highdim-results\.svg|pairwise-preview|highdim-preview-data|highdim-workbench|stock-signal|Ustat_Professor_|SOURCE_MAP|source\/equations/);
+    assert.doesNotMatch(file, /highdim-results\.svg|highdim-joint-coverage|pairwise-preview|highdim-preview-data|highdim-workbench|stock-signal|Ustat_Professor_|SOURCE_MAP|source\/equations/);
     if (/\.(?:html|js|json|svg|css|txt|xml)$/.test(file)) assert.doesNotMatch(await read(file), forbidden, file);
+  }
+});
+
+test("clinical research appears once, on the research page; /health only points there", () => {
+  const health = pages.get("/health");
+  assert.match(health, /href="\/research#clinical-research"/);
+  assert.match(health, /<link rel="canonical" href="https:\/\/clairexinzhuwang\.github\.io\/research\/"\/>/);
+  assert.doesNotMatch(health, /mariposa-context|HFMSE and RULM|proposed secondary causal analysis/);
+  for (const [route, html] of pages) {
+    const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0] ?? '';
+    assert.doesNotMatch(header, /href="\/health"/, route);
   }
 });
 
@@ -246,7 +248,7 @@ test("research pages preserve results, interactive controls and release boundari
     assert.doesNotMatch(html, /href="\/[^\"]*\.(?:pdf|docx|tex|zip)"|arxiv\.org/, route);
   }
 
-  for (const route of ["/", "/research", "/health", "/research/bayesian-dose-finding"]) {
+  for (const route of ["/", "/research", "/research/bayesian-dose-finding"]) {
     assert.match(pages.get(route), /href="https:\/\/doi\.org\/10\.48550\/arXiv\.2610\.09245"/, route);
     assert.match(pages.get(route), /href="https:\/\/arxiv\.org\/abs\/2610\.09245"/, route);
     assert.match(pages.get(route), /href="https:\/\/github\.com\/clairexinzhuwang\/dose-combination-bo"/, route);
