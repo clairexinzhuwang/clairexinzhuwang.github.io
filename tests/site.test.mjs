@@ -165,7 +165,9 @@ test("research pages preserve results, interactive controls and release boundari
   const safe = pages.get("/research/safe-multi-objective-optimization");
   assert.ok(safe, "safe MOBO page exported");
   for (const text of ["Manuscript in preparation", "Results will be reported here when the comparison is complete",
-    "The Price of Safety in Multi-Objective Optimization", "advisor approval"]) assert.ok(safe.includes(text), text);
+    "The Price of Safety in Multi-Objective Optimization", "advisor approval", "Figure 1 · Toy illustration",
+    "Figure 2 · Toy illustration", "Figure 3 · Toy illustration", "they are not results of the study"]) assert.ok(safe.includes(text), text);
+  assert.doesNotMatch(safe, /What is not claimed/);
   for (const html of pages.values()) assert.doesNotMatch(html, /certified hypervolume|Two Costs of Certifying|narrow-access benchmark/i);
   const low = pages.get("/research/computation-aware-inference");
   for (const text of ["without a prespecified likelihood model", "58.8% of estimated total variance", "6.6% at BT/n = 20",
