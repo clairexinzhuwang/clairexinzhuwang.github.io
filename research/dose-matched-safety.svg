@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="372" viewBox="0 0 560 372" role="img" aria-labelledby="ms-title ms-desc">
+<title id="ms-title">Same cutoff or same safety: the comparison of two dose-finding rules turns around</title>
+<desc id="ms-desc">Synthetic simulation results for two rules, cKG and cEI, from Figure 1(a) of the revised preprint. Horizontal axis: percentage of trials ending with a too-toxic recommendation. Vertical axis: efficacy of the recommended combination, as reduction in the apnea-hypopnea index in events per hour. Each curve joins one rule’s five operating points, one per decision cutoff from 0.5 to 0.9. Step 1: at the same cutoff, cKG’s point is higher than cEI’s but further right: cKG looks more effective but is too toxic more often. Step 2: at the same percentage of too-toxic recommendations, cKG’s curve lies below cEI’s: cKG is behind.</desc>
+<style>.s1{animation:ms1 8s ease-in-out 3}.s2{animation:ms2 8s ease-in-out 3}@keyframes ms1{0%,18.75%{opacity:1}25%,31.25%{opacity:0}37.5%,100%{opacity:1}}@keyframes ms2{0%,18.75%{opacity:1}25%,56.25%{opacity:0}62.5%,100%{opacity:1}}@media (prefers-reduced-motion:reduce){.s1,.s2{animation:none}}</style>
+<rect width="560" height="372" fill="#fff"/>
+<g font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#243039">
+<line x1="390" x2="414" y1="20" y2="20" stroke="#257de0" stroke-width="2.2"/>
+<circle cx="402" cy="20" r="5.2" fill="#257de0" stroke="#fff" stroke-width="1.3"/>
+<text x="421" y="25">cKG</text>
+<line x1="470" x2="494" y1="20" y2="20" stroke="#f47230" stroke-width="2.2"/>
+<rect x="477.3" y="15.3" width="9.4" height="9.4" fill="#f47230" stroke="#fff" stroke-width="1.3"/>
+<text x="501" y="25">cEI</text>
+<text x="70" y="46" fill="#53616b">Efficacy of the recommendation (AHI₄ reduction, events/hour)</text>
+<line x1="70" x2="540" y1="310" y2="310" stroke="#e6e9eb"/>
+<text x="61" y="315" text-anchor="end">5</text>
+<line x1="70" x2="540" y1="260.4" y2="260.4" stroke="#e6e9eb"/>
+<text x="61" y="265.4" text-anchor="end">6</text>
+<line x1="70" x2="540" y1="210.8" y2="210.8" stroke="#e6e9eb"/>
+<text x="61" y="215.8" text-anchor="end">7</text>
+<line x1="70" x2="540" y1="161.2" y2="161.2" stroke="#e6e9eb"/>
+<text x="61" y="166.2" text-anchor="end">8</text>
+<line x1="70" x2="540" y1="111.6" y2="111.6" stroke="#e6e9eb"/>
+<text x="61" y="116.6" text-anchor="end">9</text>
+<line x1="70" x2="540" y1="62" y2="62" stroke="#e6e9eb"/>
+<text x="61" y="67" text-anchor="end">10</text>
+<line x1="70" x2="70" y1="310" y2="315" stroke="#7c868e"/>
+<text x="70" y="332" text-anchor="middle">0</text>
+<line x1="187.5" x2="187.5" y1="310" y2="315" stroke="#7c868e"/>
+<text x="187.5" y="332" text-anchor="middle">10</text>
+<line x1="305" x2="305" y1="310" y2="315" stroke="#7c868e"/>
+<text x="305" y="332" text-anchor="middle">20</text>
+<line x1="422.5" x2="422.5" y1="310" y2="315" stroke="#7c868e"/>
+<text x="422.5" y="332" text-anchor="middle">30</text>
+<line x1="540" x2="540" y1="310" y2="315" stroke="#7c868e"/>
+<text x="540" y="332" text-anchor="middle">40</text>
+<path d="M70 62V310H540" fill="none" stroke="#7c868e"/>
+<text x="305.0" y="360" text-anchor="middle" fill="#53616b">Trials ending with a too-toxic recommendation (%)</text>
+<polyline points="156.4,275.5 222.8,220.4 300.9,170 399,128.2 498.3,77.5" fill="none" stroke="#257de0" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="156.4" cy="275.5" r="5.2" fill="#257de0" stroke="#fff" stroke-width="1.3"/>
+<circle cx="222.8" cy="220.4" r="5.2" fill="#257de0" stroke="#fff" stroke-width="1.3"/>
+<circle cx="300.9" cy="170" r="5.2" fill="#257de0" stroke="#fff" stroke-width="1.3"/>
+<circle cx="399" cy="128.2" r="5.2" fill="#257de0" stroke="#fff" stroke-width="1.3"/>
+<circle cx="498.3" cy="77.5" r="5.2" fill="#257de0" stroke="#fff" stroke-width="1.3"/>
+<text x="508.3" y="82.5" font-size="15" font-weight="600">cKG</text>
+<polyline points="115.8,285.1 144,242.5 193.4,210.3 242.1,175.6 324.4,136.7" fill="none" stroke="#f47230" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="111.1" y="280.4" width="9.4" height="9.4" fill="#f47230" stroke="#fff" stroke-width="1.3"/>
+<rect x="139.3" y="237.8" width="9.4" height="9.4" fill="#f47230" stroke="#fff" stroke-width="1.3"/>
+<rect x="188.7" y="205.6" width="9.4" height="9.4" fill="#f47230" stroke="#fff" stroke-width="1.3"/>
+<rect x="237.4" y="170.9" width="9.4" height="9.4" fill="#f47230" stroke="#fff" stroke-width="1.3"/>
+<rect x="319.7" y="132" width="9.4" height="9.4" fill="#f47230" stroke="#fff" stroke-width="1.3"/>
+<text x="334.4" y="129.7" font-size="15" font-weight="600">cEI</text>
+<g class="s1">
+<circle cx="193.4" cy="210.3" r="9.5" fill="none" stroke="#243039" stroke-width="1.5"/>
+<circle cx="300.9" cy="170" r="9.5" fill="none" stroke="#243039" stroke-width="1.5"/>
+<line x1="202.7" y1="206.8" x2="291.5" y2="173.5" stroke="#243039" stroke-width="1.4" stroke-dasharray="2 3"/>
+<text x="313.9" y="196" font-size="15" font-weight="600">① Same cutoff</text>
+<text x="313.9" y="215">cKG looks more effective,</text>
+<text x="313.9" y="233">but is too toxic more often</text>
+</g>
+<g class="s2">
+<line x1="193.4" x2="193.4" y1="62" y2="310" stroke="#243039" stroke-width="1.5" stroke-dasharray="6 4"/>
+<circle cx="193.4" cy="244.8" r="9.5" fill="none" stroke="#243039" stroke-width="1.5"/>
+<text x="206.4" y="270.8" font-size="15" font-weight="600">② Same safety</text>
+<text x="206.4" y="289.8">cKG is behind cEI</text>
+</g>
+</g></svg>
