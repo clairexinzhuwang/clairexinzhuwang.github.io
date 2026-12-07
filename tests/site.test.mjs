@@ -165,8 +165,8 @@ test("research pages preserve results, interactive controls and release boundari
   const safe = pages.get("/research/safe-multi-objective-optimization");
   assert.ok(safe, "safe MOBO page exported");
   for (const text of ["Manuscript in preparation", "The Price of Safety in Multi-Objective Optimization", "advisor approval",
-    "Every trial is safe", "Nothing to tune", "Free to chase the trade-off", "Figure · Williams–Otto chemical reactor",
-    "Each reading drops models and opens more temperatures"]) assert.ok(safe.includes(text), text);
+    "Safe with high probability", "No multiplier to tune", "Any search rule", "The principle", "Premise", "Admission",
+    "Guarantee", "Figure · Williams–Otto reactor (Williams and Otto, 1960)"]) assert.ok(safe.includes(text), text);
   assert.doesNotMatch(safe, /What is not claimed|\btoy\b|preregist|not results of the study/i);
   for (const html of pages.values()) assert.doesNotMatch(html, /certified hypervolume|Two Costs of Certifying|narrow-access benchmark/i);
   const low = pages.get("/research/computation-aware-inference");
