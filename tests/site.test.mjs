@@ -164,10 +164,10 @@ test("high-dimensional research publishes current scope and aggregate evidence w
 test("research pages preserve results, interactive controls and release boundaries", () => {
   const safe = pages.get("/research/safe-multi-objective-optimization");
   assert.ok(safe, "safe MOBO page exported");
-  for (const text of ["Manuscript in preparation", "Results will be reported here when the comparison is complete",
-    "The Price of Safety in Multi-Objective Optimization", "advisor approval", "Figure 1 · Toy illustration",
-    "Figure 2 · Toy illustration", "Figure 3 · Toy illustration", "they are not results of the study"]) assert.ok(safe.includes(text), text);
-  assert.doesNotMatch(safe, /What is not claimed/);
+  for (const text of ["Manuscript in preparation", "The Price of Safety in Multi-Objective Optimization", "advisor approval",
+    "Every trial is safe", "Nothing to tune", "Free to chase the trade-off", "Figure · Williams–Otto chemical reactor",
+    "Each reading drops models and opens more temperatures"]) assert.ok(safe.includes(text), text);
+  assert.doesNotMatch(safe, /What is not claimed|\btoy\b|preregist|not results of the study/i);
   for (const html of pages.values()) assert.doesNotMatch(html, /certified hypervolume|Two Costs of Certifying|narrow-access benchmark/i);
   const low = pages.get("/research/computation-aware-inference");
   for (const text of ["without a prespecified likelihood model", "58.8% of estimated total variance", "6.6% at BT/n = 20",
