@@ -275,7 +275,8 @@ test("dose-finding pages show the matched-safety revision", async () => {
   assert.match(await read("research/dose-matched-safety.svg"), /prefers-reduced-motion/);
   for (const route of ["/", "/research", "/research/bayesian-dose-finding"]) {
     assert.ok(pages.get(route).includes("Bayesian Optimization for Two-Agent Dose Finding at Matched Safety"), route);
-    assert.doesNotMatch(pages.get(route), /7\.46 events\/hour|0\.91 events\/hour|knowledge-gradient evaluator/, route);
+    assert.doesNotMatch(pages.get(route), /7\.46 events\/hour|0\.91 events\/hour|knowledge-gradient evaluator|based on that trial’s results|tMSE was ahead of both/, route);
+    assert.match(pages.get(route), /five situations/, route);
   }
 });
 
