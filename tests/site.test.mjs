@@ -92,11 +92,11 @@ test("local navigation, anchors, scripts and styles resolve on static hosting", 
 test("homepage includes the current work and removes retired content", () => {
   const html = pages.get("/");
   for (const text of ["Thesis work", "Bayesian optimization", "Clinical research", "Seeking full-time roles beginning June 2027",
-    "Inference from stochastic gradient descent for U-statistics", "High-dimensional inference with general U-statistic scores without outcome sparsity",
+    "Inference for optimization of U-processes using stochastic gradient descent", "High-dimensional inference with general U-statistic scores without outcome sparsity",
     "Safe multi-objective optimization with a declared model family",
     "Bayesian Optimization with Safety Rules for Two-Drug Dose Finding", "Emory COVID-19 Health Equity Dashboard", "MSPH thesis"])
     assert.ok(html.includes(text), text);
-  assert.ok(html.indexOf("Inference from stochastic gradient descent") < html.indexOf("High-dimensional inference with general U-statistic scores without outcome sparsity"));
+  assert.ok(html.indexOf("Inference for optimization of U-processes") < html.indexOf("High-dimensional inference with general U-statistic scores without outcome sparsity"));
   assert.match(html, /<a href="\/research\/high-dimensional-inference#false-positives"[^>]*><img src="\/research\/previews\/highdim-principle\.svg"/);
   assert.doesNotMatch(html, /research\/previews\/highdim-results\.svg|High-Dimensional Pairwise U-Statistic M-Estimation/);
   assert.doesNotMatch(html, /Randomized Campaign Analysis|replay-corrected|email-campaign-experiment/);
@@ -172,63 +172,13 @@ test("research pages preserve results, interactive controls and release boundari
   assert.doesNotMatch(safe, /What is not claimed|\btoy\b|preregist|not results of the study/i);
   for (const html of pages.values()) assert.doesNotMatch(html, /certified hypervolume|Two Costs of Certifying|narrow-access benchmark/i);
   const low = pages.get("/research/computation-aware-inference");
-  for (const text of ["without a prespecified likelihood model", "58.8% of estimated total variance", "6.6% at BT/n = 20",
-    "95.05%", "94.25%", "Small markers: individual coefficients", "No connecting lines or error bars are shown",
-    "0.0078 for coverage and 0.0529 for variance ratios", "23,571 policies with exactly one recorded claim and 31 coefficients",
-    "41,984 training patients and 40 ranking-score coefficients", "These comparisons measure numerical agreement, not population coverage",
-    "main fit is 275 Newton SEs away", "0.6362 (95% DeLong interval: 0.6248–0.6476)", "class=\"katex\"", "<math"])
+  for (const text of ["<h1>Inference for optimization of U-processes using stochastic gradient descent</h1>", "advisor approval", "We develop such inference from stochastic gradient descent", "ustat-animation.svg"])
     assert.ok(low.includes(text), text);
-  const fullSizeFigures = low.match(/<a\b[^>]*class="figure-fullsize"[^>]*>[\s\S]*?<\/a>/g) ?? [];
-  assert.equal(fullSizeFigures.length, 1, 'Figure 1 opens the exact V64 six-panel figure');
-  assert.match(fullSizeFigures[0], /href="\/research\/v64-figure1\.svg"/);
-  assert.match(fullSizeFigures[0], /src="\/research\/v64-figure1\.svg"/);
-  assert.match(fullSizeFigures[0], /target="_blank"/);
-  assert.match(fullSizeFigures[0], /Six panels/);
-  assert.doesNotMatch(low, /v51-figure1-|large markers and lines|variance-ratio bars show/);
-  const rankFocus = low.match(/<figure\b[^>]*data-inference-focus="rank"[^>]*>[\s\S]*?<\/figure>/)?.[0];
-  assert.ok(rankFocus, 'default rank view explains the inferential workflow');
-  for (const phrase of ['Last-iterate inference', 'Sampled comparisons', 'Last SGD iterate', 'Marginal Wald intervals',
-    'Data uncertainty', 'Sampling policies', 'Algorithmic uncertainty', 'Sampling comparisons, dataset fixed.',
-    'Population loss coefficients · conceptual workflow.']) assert.ok(rankFocus.includes(phrase), phrase);
-  assert.doesNotMatch(rankFocus, /<svg\b|<path\b|<math\b|class="katex"|rank-gap|type="range"|<output\b|\bbandwidth\b/);
-  const rankFocusText = rankFocus.replace(/<[^>]+>/g, ' ').trim();
-  assert.doesNotMatch(rankFocusText, /\d/, 'conceptual workflow shows no invented numerical values');
-  assert.ok(rankFocusText.split(/\s+/).length <= 45, 'default rank workflow stays concise');
-  const applicationSelect = low.match(/<select\b[^>]*id="inference-application"[^>]*>[\s\S]*?<\/select>/)?.[0];
-  assert.ok(applicationSelect, 'application selection uses a native select');
-  assert.match(low, /<label\b[^>]*for="inference-application"[^>]*>Application/);
-  for (const [value, name, structure] of [['rank', 'Insurance claim severity', 'One sample · order 2'],
-    ['auc', 'Thirty-day readmission', 'Two samples · order (1,1)'], ['triplet', 'Metric learning', 'One sample · order 3']]) {
-    const option = applicationSelect.match(new RegExp(`<option\\b[^>]*value="${value}"[^>]*>[\\s\\S]*?<\\/option>`))?.[0];
-    assert.ok(option, value);
-    assert.ok(option.includes(`aria-label="${name}, ${structure}"`));
-    assert.ok(option.endsWith(`>${name}</option>`), 'visible option contains only the application name');
-  }
-  assert.doesNotMatch(low, /class="inference-family-buttons"/);
-  const rankTechnical = low.match(/<details\b[^>]*data-rank-technical="true"[^>]*>[\s\S]*?<\/details>/)?.[0];
-  assert.ok(rankTechnical, 'rank-loss mechanics remain available on demand');
-  assert.doesNotMatch(rankTechnical, /^<details\b[^>]*\bopen(?:[\s=>])/);
-  assert.equal((rankTechnical.match(/<details\b/g) ?? []).length, 1, 'rank disclosure has no nested disclosure');
-  assert.match(rankTechnical, /<summary>Application details<\/summary>/);
-  assert.match(rankTechnical, /Data-sampling uncertainty/);
-  assert.match(rankTechnical, /observed dataset held fixed/);
-  assert.match(rankTechnical, /Both covariance components are estimated during the same SGD run/);
-  assert.match(rankTechnical, /accounting for shared policies/);
-  assert.match(rankTechnical, /23,571 single-claim policies and 31 rating variables/);
-  assert.match(rankTechnical, /id="rank-gap"[^>]*type="range"/);
-  assert.match(rankTechnical, /Normalized loss/);
-  assert.match(rankTechnical, /aria-label="Normalized loss shown in the rank-regression graph"/);
-  assert.match(rankTechnical, /<mi>h<\/mi>/);
+  assert.doesNotMatch(low, /V64|V51|v64-figure1|Insurance claim severity|Thirty-day readmission|58\.8%|earlier proposal benchmark|id="walkthrough"|class="katex"|class="figure-fullsize"/);
+  for (const route of ["/", "/research", "/code", "/research/computation-aware-inference"]) assert.doesNotMatch(pages.get(route), /inverse.Hessian|log₂|136 seconds|20\.3 hours|nine days|Wald interval|limit distribution/, route);
   const lowSummary = low.match(/<p\b[^>]*data-research-summary="low-dimensional"[^>]*>([\s\S]*?)<\/p>/)?.[1];
-  assert.equal(lowSummary, 'We develop Wald intervals for the population minimizer of a U-statistic loss from the last SGD iterate. One pass estimates both data-sampling and algorithmic uncertainty, without evaluating the complete criterion or revisiting sampled terms.');
-  assert.doesNotMatch(low, /r72-figure1-|r72-budget-coverage|79\.3%|Data-only coverage|500 bootstrap refits|7\.169 s|0\.0027 s|Mean of five isolated single-thread runs|covariance pass through stored tuples/);
-  const earlierBenchmark = low.match(/<details\b[^>]*><summary>SGD and Full-Data Newton · earlier proposal benchmark<\/summary>[\s\S]*?<\/details>/)?.[0];
-  assert.ok(earlierBenchmark, 'historical benchmark stays in a labeled details disclosure');
-  assert.doesNotMatch(earlierBenchmark, /^<details\b[^>]*\bopen(?:[\s=>])/);
-  assert.match(earlierBenchmark, /3\.32 s/);
-  assert.match(earlierBenchmark, /These times do not benchmark the V51 one-pass method/);
-  assert.match(earlierBenchmark, /Hardware, timing aggregation and included stages are unspecified/);
-  assert.match(low, /The V51 archive does not isolate a timing benchmark for fitting plus one-pass covariance estimation/);
+  assert.equal(lowSummary, "Rank regression, bipartite ranking and metric learning minimize the average of a loss over all pairs or triplets of observations, which can be too slow to compute for large datasets. Stochastic gradient descent samples pairs or triplets instead. This reduces the cost, but the estimate then varies with both the data and the sampled pairs or triplets, and when the computing budget is too small for the second source to be negligible, valid inference must account for both sources. We develop such inference from stochastic gradient descent.");
+  for (const route of ["/", "/research", "/code"]) assert.doesNotMatch(pages.get(route), /v64-figure1|58\.8%|#walkthrough|#budget-results/, route);
   const sma = pages.get("/research/sma-treatment-comparisons");
   for (const phrase of ['Hammersmith Functional Motor Scale–Expanded', 'Revised Upper Limb Module',
     'Methods overview', 'Causal challenges in SMA', 'Causal interpretation',
