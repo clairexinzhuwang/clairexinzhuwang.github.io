@@ -62,7 +62,7 @@ test("search engines receive canonical identity and discovery files", async () =
   const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]).sort();
   const expected = manifest.routes.filter(route => route !== "/health").map(route => origin + (route === "/" ? "/" : route + "/")).sort();
   assert.deepEqual(listed, expected);
-  assert.match(sitemap, /research\/bayesian-dose-finding\/<\/loc><lastmod>2026-12-06<\/lastmod>/);
+  assert.match(sitemap, /research\/bayesian-dose-finding\/<\/loc><lastmod>2026-12-22<\/lastmod>/);
 });
 
 test("local navigation, anchors, scripts and styles resolve on static hosting", async () => {
@@ -94,7 +94,7 @@ test("homepage includes the current work and removes retired content", () => {
   for (const text of ["Thesis work", "Bayesian optimization", "Clinical research", "Seeking full-time roles beginning June 2027",
     "Inference from stochastic gradient descent for U-statistics", "High-dimensional inference with general U-statistic scores without outcome sparsity",
     "Safe multi-objective optimization with a declared model family",
-    "Bayesian Optimization for Two-Agent Dose Finding at Matched Safety", "Emory COVID-19 Health Equity Dashboard", "MSPH thesis"])
+    "Bayesian Optimization with Safety Rules for Two-Drug Dose Finding", "Emory COVID-19 Health Equity Dashboard", "MSPH thesis"])
     assert.ok(html.includes(text), text);
   assert.ok(html.indexOf("Inference from stochastic gradient descent") < html.indexOf("High-dimensional inference with general U-statistic scores without outcome sparsity"));
   assert.match(html, /<a href="\/research\/high-dimensional-inference#false-positives"[^>]*><img src="\/research\/previews\/highdim-principle\.svg"/);
@@ -264,19 +264,21 @@ test("research pages preserve results, interactive controls and release boundari
   assert.match(pages.get("/code"), /dose-combination-bo/);
 });
 
-test("dose-finding pages show the matched-safety revision", async () => {
+test("dose-finding pages show the safety-rules revision", async () => {
   const dose = pages.get("/research/bayesian-dose-finding");
-  assert.match(dose, /<h1>Bayesian Optimization for Two-Agent Dose Finding at Matched Safety<\/h1>/);
+  assert.match(dose, /<h1>Bayesian Optimization with Safety Rules for Two-Drug Dose Finding<\/h1>/);
   assert.match(dose, /Revised preprint in preparation/);
-  const figure = dose.match(/<figure class="visual-figure">[\s\S]*?<\/figure>/)?.[0];
-  assert.ok(figure, "matched-safety figure");
-  assert.match(figure, /href="\/research\/dose-matched-safety\.svg"/);
-  assert.match(figure, /<img src="\/research\/dose-matched-safety\.svg"/);
-  assert.match(await read("research/dose-matched-safety.svg"), /prefers-reduced-motion/);
+  assert.match(dose, /<meta name="citation_title" content="Bayesian Optimization for Dose Finding with Two Agents: Participant Allocation and Final Selection"\/>/);
+  assert.doesNotMatch(dose, /class="visual-figure"|dose-matched-safety/);
+  await assert.rejects(read("research/dose-matched-safety.svg"));
+  for (const heading of ["A continuous efficacy outcome helped Comb-BOIN12 find the target", "With the safety rules fixed, the score sets where participants are treated",
+    "On the five surfaces, more correct selection came with more selection or exposure above the limit", "Counting later patients raises correct selection, with more participants above the limit"])
+    assert.ok(dose.includes(`<h3>${heading}</h3>`), heading);
   for (const route of ["/", "/research", "/research/bayesian-dose-finding"]) {
-    assert.ok(pages.get(route).includes("Bayesian Optimization for Two-Agent Dose Finding at Matched Safety"), route);
-    assert.doesNotMatch(pages.get(route), /7\.46 events\/hour|0\.91 events\/hour|knowledge-gradient evaluator|based on that trial’s results|tMSE was ahead of both/, route);
-    assert.match(pages.get(route), /five situations/, route);
+    assert.ok(pages.get(route).includes("Bayesian Optimization with Safety Rules for Two-Drug Dose Finding"), route);
+    assert.doesNotMatch(pages.get(route), /Matched Safety|five situations|equal safety|too-toxic recommendation|7\.46 events\/hour|knowledge-gradient evaluator|tMSE was ahead of both/, route);
+    assert.match(pages.get(route), /Comb-BOIN12/, route);
+    assert.match(pages.get(route), /online constrained knowledge gradient/, route);
   }
 });
 
