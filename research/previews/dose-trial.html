@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>One simulated dose-finding trial, two participants at a time</title>
+<style>
+:root{--ink:#20272b;--muted:#53616b;--line:#dfe5e8;--blue:#2d6077;--tox:#d9480f;--learn:#7048a8;--wash:#f6f9fa}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;color:var(--ink);font-family:Geist,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+#app{height:100%;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;min-height:0;background:var(--wash);border-radius:12px;overflow:hidden}
+svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+svg text{fill:var(--muted);font-size:13px}
+#cap{position:absolute;pointer-events:none}
+#cap .c{position:absolute;left:0;top:0;right:0;opacity:0}
+#cap h2{margin:0 0 10px;font-size:25px;line-height:1.24;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
+#cap p{margin:0;font-size:16.5px;line-height:1.55;color:var(--muted);text-wrap:pretty}
+.t{color:var(--tox);font-weight:600}.b{color:var(--blue);font-weight:600}.l{color:var(--learn);font-weight:600}.k{color:var(--ink);font-weight:600}
+#ctl{display:flex;align-items:center;gap:14px;height:54px;padding:8px 2px 0;flex:none}
+#play{width:36px;height:36px;flex:none;border:1px solid #cbd5da;border-radius:50%;background:#fff;color:var(--blue);padding:0;cursor:pointer;display:grid;place-items:center}
+#play:hover{background:#edf4f7}#play svg{position:static;width:14px;height:14px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#bar{position:relative;flex:1;min-width:0;height:42px}
+#seek{-webkit-appearance:none;appearance:none;position:absolute;left:0;top:0;width:100%;height:20px;margin:0;background:none;cursor:pointer}
+#seek::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--blue) var(--p,0%),#cbd5da var(--p,0%))}
+#seek::-moz-range-track{height:3px;border-radius:2px;background:#cbd5da}#seek::-moz-range-progress{height:3px;border-radius:2px;background:var(--blue)}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-6px;border-radius:50%;background:var(--blue);border:2px solid #fff;box-shadow:0 0 0 1px var(--blue)}
+#seek::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--blue);border:2px solid #fff;box-shadow:0 0 0 1px var(--blue)}
+.ch{position:absolute;top:20px;border:0;background:none;padding:2px 0;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.ch:hover,.ch.on{color:var(--blue)}.ch.on{font-weight:600}
+@media (max-width:640px){#cap h2{font-size:19px;margin-bottom:5px}#cap p{font-size:14px;line-height:1.45}svg text{font-size:12px}.ch{font-size:11.5px}.ch.opt{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="stage"><svg id="s" role="img" aria-labelledby="ti de"><title id="ti">One simulated dose-finding trial</title><desc id="de">A grid of 24 dose pairs of two drugs. Sixty dots, the participants, enter two at a time and land on the pair they receive. A line encloses the pairs that the safety rules allow; it grows as evidence of safety builds up, and pairs with too many toxicities are closed. At one decision the score prefers an untried pair to the best acceptable pair so far. At the end the true toxicity is uncovered: 26 of 60 participants received the target and 6 a pair above the toxicity limit, and the target is recommended. A last view shows how often each pair was recommended in 5,000 simulated trials.</desc></svg><div id="cap"></div></div>
+<div id="ctl"><button id="play" type="button" aria-label="Play"></button><div id="bar"><input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in the animation"></div></div>
+</div>
+<script>
+"use strict";
+const D={"levels":[[0.0,25],[0.0,50],[0.0,75],[0.0,100],[2.5,0],[2.5,25],[2.5,50],[2.5,75],[2.5,100],[5.0,0],[5.0,25],[5.0,50],[5.0,75],[5.0,100],[7.5,0],[7.5,25],[7.5,50],[7.5,75],[7.5,100],[10.0,0],[10.0,25],[10.0,50],[10.0,75],[10.0,100]],"above":[0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,1,1,1,1,1,1],"target":12,"cohorts":[{"pair":0,"dlt":[0,0]},{"pair":4,"dlt":[0,0]},{"pair":9,"dlt":[0,0]},{"pair":14,"dlt":[0,1]},{"pair":10,"dlt":[0,0]},{"pair":1,"dlt":[0,0]},{"pair":14,"dlt":[0,0]},{"pair":4,"dlt":[0,0]},{"pair":9,"dlt":[0,0]},{"pair":9,"dlt":[0,0]},{"pair":15,"dlt":[0,0]},{"pair":20,"dlt":[0,1]},{"pair":16,"dlt":[1,0]},{"pair":20,"dlt":[1,1]},{"pair":16,"dlt":[1,0]},{"pair":11,"dlt":[0,0]},{"pair":12,"dlt":[0,1]},{"pair":12,"dlt":[0,0]},{"pair":12,"dlt":[0,0]},{"pair":12,"dlt":[0,1]},{"pair":12,"dlt":[0,0]},{"pair":12,"dlt":[0,0]},{"pair":12,"dlt":[0,0]},{"pair":13,"dlt":[1,1]},{"pair":12,"dlt":[0,0]},{"pair":12,"dlt":[0,1]},{"pair":12,"dlt":[0,0]},{"pair":12,"dlt":[0,0]},{"pair":12,"dlt":[0,0]},{"pair":12,"dlt":[0,0]}],"looks":[{"mu":[-0.2,-0.2,-0.2,-0.2,-0.2,-0.2,-0.2,-0.2,-0.2,-0.2,-0.2,-0.2,-0.2,-0.2,-0.2,-0.2,-0.2,-0.2,-0.2,-0.2,-0.2,-0.2,-0.2,-0.2],"pick":0},{"mu":[0.0,0.4,0.6,0.8,0.4,0.4,0.6,0.7,0.8,1.7,1.3,1.0,0.8,0.8,1.8,1.5,1.1,0.9,0.8,1.3,1.2,1.0,0.9,0.8],"pick":9},{"mu":[0.1,0.6,1.0,1.2,0.5,0.6,0.9,1.1,1.2,1.9,1.6,1.3,1.3,1.2,2.6,2.2,1.6,1.4,1.3,2.2,2.0,1.6,1.4,1.3],"pick":9},{"mu":[-0.6,-0.8,-0.5,-0.3,0.1,-2.9,-2.1,-0.7,-0.4,1.7,-4.5,-2.9,-0.9,-0.4,2.5,-3.0,-2.5,-0.9,-0.4,1.8,-1.2,-1.5,-0.7,-0.3],"pick":9},{"mu":[-1.1,-8.5,-6.2,-3.7,0.1,-3.4,-8.3,-5.9,-3.6,1.9,-5.1,-7.1,-5.1,-3.5,2.5,-4.3,-5.7,-4.3,-3.3,1.2,-3.1,-4.4,-3.7,-3.1],"pick":9},{"mu":[-2.6,-6.2,-5.7,-4.2,-0.5,-3.1,-5.9,-5.4,-4.1,-0.4,-3.7,-5.2,-4.7,-3.9,-1.5,-3.6,-4.5,-4.1,-3.6,-2.5,-3.4,-3.9,-3.7,-3.5],"pick":9},{"mu":[-3.2,-5.8,-5.4,-4.3,-1.9,-3.5,-5.5,-5.2,-4.2,-1.3,-3.7,-4.9,-4.6,-4.0,-1.7,-3.4,-4.2,-4.1,-3.8,-2.5,-3.3,-3.8,-3.8,-3.6],"pick":9},{"mu":[-3.1,-5.8,-5.4,-4.1,-1.5,-3.4,-5.5,-5.1,-4.1,-0.3,-3.4,-4.8,-4.5,-3.8,-1.2,-3.2,-4.2,-4.0,-3.6,-2.5,-3.2,-3.7,-3.6,-3.5],"pick":9},{"mu":[-3.0,-6.0,-5.5,-4.2,-1.4,-3.4,-5.7,-5.2,-4.1,-0.1,-3.5,-5.0,-4.6,-3.9,-1.2,-3.3,-4.3,-4.0,-3.7,-2.5,-3.3,-3.8,-3.7,-3.5],"pick":9},{"mu":[-3.0,-5.0,-4.5,-3.3,-1.5,-2.9,-4.4,-4.0,-3.1,-0.1,-1.9,-3.0,-3.0,-2.7,-0.5,-0.5,-1.6,-2.3,-2.4,-1.2,-0.8,-1.3,-2.0,-2.2],"pick":9},{"mu":[-2.1,-6.8,-5.1,-1.7,-1.6,-4.3,-6.2,-4.1,-1.3,0.5,-3.4,-3.2,-1.4,-0.2,0.1,3.4,3.3,1.8,1.0,5.2,12.1,9.0,4.1,1.8],"pick":15},{"mu":[-2.1,-6.5,-4.6,-0.7,-1.5,-4.4,-5.1,-2.3,0.5,0.4,-2.8,0.6,3.1,3.2,0.1,4.6,10.0,8.7,5.5,5.7,13.0,14.1,10.0,6.1],"pick":15},{"mu":[-2.3,-6.2,-4.2,-0.6,-1.4,-4.0,-4.6,-2.0,0.5,0.3,-2.3,1.1,3.1,2.8,0.2,4.3,9.4,7.9,4.7,4.0,10.4,12.0,8.6,5.0],"pick":15},{"mu":[-2.1,-6.6,-3.7,0.3,-1.5,-4.3,-4.1,-0.7,1.8,0.4,-2.5,3.4,5.6,4.3,-0.1,4.6,13.1,11.0,6.3,3.4,10.8,14.7,11.1,6.4],"pick":15},{"mu":[-1.8,-6.1,-1.5,2.1,-1.4,-3.3,-0.1,2.7,3.3,0.4,-2.1,8.8,8.0,4.7,-0.1,4.3,14.0,10.4,5.4,2.5,10.6,13.8,9.4,5.2],"pick":11},{"mu":[-2.1,-5.6,-0.6,3.7,-1.3,-3.3,0.4,5.7,6.7,0.3,-1.6,9.0,13.1,9.7,0.1,4.4,14.2,15.0,10.3,3.6,10.6,14.6,12.8,8.9],"pick":11},{"mu":[-2.2,-5.4,-0.8,3.2,-1.2,-3.1,0.3,5.0,5.9,0.2,-1.3,8.7,12.0,8.7,0.2,4.6,14.0,14.1,9.4,3.6,10.5,14.4,12.3,8.4],"pick":12},{"mu":[-2.2,-5.3,-0.5,3.7,-1.2,-3.1,0.5,5.8,6.9,0.2,-1.2,8.9,13.2,10.1,0.2,4.6,14.1,15.2,10.7,3.8,10.5,14.6,13.1,9.3],"pick":12},{"mu":[-2.2,-5.4,-0.7,3.5,-1.3,-3.2,0.3,5.4,6.5,0.2,-1.4,8.9,12.7,9.5,0.1,4.5,14.1,14.8,10.1,3.7,10.6,14.5,12.7,8.8],"pick":12},{"mu":[-2.1,-5.6,-0.8,3.5,-1.3,-3.3,0.3,5.4,6.4,0.3,-1.6,8.9,12.8,9.4,0.1,4.4,14.1,14.8,10.0,3.6,10.6,14.5,12.6,8.7],"pick":12},{"mu":[-2.0,-5.8,-0.9,3.4,-1.3,-3.3,0.2,5.4,6.3,0.3,-1.8,9.0,12.7,9.2,-0.0,4.4,14.2,14.6,9.8,3.5,10.7,14.5,12.4,8.5],"pick":12},{"mu":[-2.1,-5.8,-0.7,3.7,-1.3,-3.4,0.3,5.8,6.8,0.3,-1.8,9.1,13.4,9.9,-0.0,4.3,14.3,15.2,10.4,3.6,10.7,14.6,12.8,9.0],"pick":12},{"mu":[-2.3,-5.4,-0.9,4.4,-1.3,-3.2,0.0,5.6,8.9,0.1,-1.1,8.5,13.6,13.4,0.2,4.6,14.1,16.4,13.9,4.3,10.7,15.2,14.6,11.8],"pick":12},{"mu":[-2.4,-5.0,-0.8,4.3,-1.2,-2.9,-0.1,4.9,8.5,0.0,-0.6,8.0,12.2,12.9,0.4,4.9,13.8,15.6,13.6,4.3,10.5,15.0,14.4,11.7],"pick":12},{"mu":[-2.4,-5.2,-0.9,4.3,-1.2,-3.0,-0.1,4.9,8.5,0.0,-0.8,8.0,12.3,12.9,0.3,4.8,13.8,15.6,13.5,4.3,10.6,15.1,14.4,11.6],"pick":12},{"mu":[-2.4,-5.3,-0.9,4.4,-1.2,-3.1,-0.2,4.8,8.5,0.1,-0.8,8.0,12.1,12.9,0.3,4.8,13.9,15.5,13.5,4.2,10.6,15.1,14.3,11.5],"pick":12},{"mu":[-2.4,-5.3,-0.9,4.4,-1.2,-3.1,-0.2,5.0,8.6,0.1,-0.9,8.1,12.4,13.0,0.2,4.7,13.9,15.7,13.6,4.2,10.6,15.1,14.3,11.6],"pick":12},{"mu":[-2.3,-5.4,-1.0,4.4,-1.2,-3.1,-0.2,4.8,8.6,0.1,-1.0,8.1,12.1,12.9,0.2,4.7,13.9,15.5,13.4,4.2,10.7,15.1,14.2,11.5],"pick":12},{"mu":[-2.3,-5.4,-0.9,4.4,-1.2,-3.1,-0.1,5.1,8.7,0.1,-1.0,8.2,12.6,13.1,0.2,4.7,13.9,15.8,13.6,4.2,10.7,15.1,14.4,11.6],"pick":12}],"dec":[{"adm":[0,1,4,5,9]},{"adm":[0,1,4,5,9,10,14]},{"adm":[0,1,4,5,9,10,14]},{"adm":[0,1,4,5,9,10,11,14,15]},{"adm":[0,1,2,4,5,6,9,10,11,14,15]},{"adm":[0,1,2,4,5,6,9,10,11,14,15]},{"adm":[0,1,2,4,5,6,9,10,11,14,15]},{"adm":[0,1,2,4,5,6,9,10,11,14,15]},{"adm":[0,1,2,4,5,6,9,10,11,14,15]},{"adm":[0,1,2,4,5,6,9,10,11,14,15,16,20]},{"adm":[0,1,2,4,5,6,9,10,11,14,15,16,20]},{"adm":[0,1,2,4,5,6,9,10,11,14,15,16,20]},{"adm":[0,1,2,4,5,6,9,10,11,14,15,16]},{"adm":[0,1,2,4,5,6,9,10,11,14,15]},{"adm":[0,1,2,4,5,6,9,10,11,12,14,15],"first":[-1.718,-5.829,-1.184,null,-1.361,-3.293,-0.124,null,null,0.427,-2.109,8.196,5.585,null,-0.1,2.954,null,null,null,null,null,null,null,null],"second":[-0.01,-0.008,8.484,null,0.14,-0.002,0.235,null,null,0.141,-0.016,2.129,60.182,null,0.013,0.024,null,null,null,null,null,null,null,null]},{"adm":[0,1,2,4,5,6,9,10,11,12,14,15]},{"adm":[0,1,2,4,5,6,9,10,11,12,14,15]},{"adm":[0,1,2,4,5,6,9,10,11,12,14,15]},{"adm":[0,1,2,4,5,6,9,10,11,12,14,15]},{"adm":[0,1,2,4,5,6,9,10,11,12,14,15]},{"adm":[0,1,2,4,5,6,9,10,11,12,14,15]},{"adm":[0,1,2,4,5,6,9,10,11,12,13,14,15]},{"adm":[0,1,2,4,5,6,9,10,11,12,14,15]},{"adm":[0,1,2,4,5,6,9,10,11,12,14,15]},{"adm":[0,1,2,4,5,6,9,10,11,12,14,15]},{"adm":[0,1,2,4,5,6,9,10,11,12,14,15]},{"adm":[0,1,2,4,5,6,9,10,11,12,14,15]},{"adm":[0,1,2,4,5,6,9,10,11,12,14,15]}],"given_up_seq":"20@28 21@28 22@28 23@28","rec5000":{"0":27,"1":58,"2":95,"3":35,"4":43,"5":82,"6":305,"7":531,"8":212,"9":86,"10":335,"11":1173,"12":1218,"13":138,"14":49,"15":206,"16":349,"17":51,"18":1,"19":1,"20":2,"21":3}};
+const NS="http://www.w3.org/2000/svg",$=i=>document.getElementById(i),svg=$("s");
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},lerp=(a,b,u)=>a+(b-a)*u,ramp=(t,a,b)=>clamp((t-a)/(b-a));
+const el=(n,a={},p=svg)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const set=(e,a)=>{for(const k in a)e.setAttribute(k,a[k])};
+const INK="#20272b",TOX="#d9480f",BLUE="#2d6077",LEARN="#7048a8";
+// ---- timeline: seconds given to each cohort; slow where there is something to see
+const INTRO=3.4,NC=D.cohorts.length,dur=[];
+for(let c=1;c<=NC;c++)dur[c]=c<=2?1.6:c===3?3.6:c===4?3.4:c<=13?.8:c===14?3.8:c<=16?1:c===17?8.6:c<=23?.62:c===24?3:.45;
+const st=[];let T=INTRO;for(let c=1;c<=NC;c++){st[c]=T;T+=dur[c]}
+const END=T,TRUTH=END+1.8,MANY=TRUTH+7.5,TOTAL=MANY+7;
+const CAPS=[
+[0,"Which dose pair works best at an acceptable risk?","Two drugs, 24 dose pairs, 60 participants. At the start, nobody knows the answer."],
+[st[1],"Start low, two participants at a time",'Each dot is a participant. An <span class="t">orange dot</span> had a dose-limiting toxicity.'],
+[st[3],"Safety rules set which pairs may be given",'Only pairs <span class="k">inside the line</span> are open to the next two participants.'],
+[st[4],"Among them, a score picks the next pair",'It works from the model’s estimates. <span class="b">Darker blue</span>: higher estimated benefit. White: not open.'],
+[st[5],"Every result updates the estimates","As evidence of safety builds up, the line moves out and more pairs open."],
+[st[14],"Too toxic: closed",'<span class="t">Three of four</span> participants at this pair had a dose-limiting toxicity. It is eliminated, with every higher pair.'],
+[st[15],"Every result updates the estimates","The next participants receive less aroxybutynin and more atomoxetine."],
+[st[17],"The best pair so far, or one nobody has tried?",'The score adds the <span class="b">benefit now</span>, reduced by the risk of toxicity, and <span class="l">what the trial would learn</span> for later participants and patients.'],
+[st[18],"The new pair takes the lead","One of its first two participants had a dose-limiting toxicity. Its estimated benefit is now the highest among the open pairs, and most of the next participants receive it."],
+[st[24],"One step higher, and back",'<span class="t">Both</span> participants had a dose-limiting toxicity. The pair closes, and the next ones step back down.'],
+[st[25],"The last 12 participants enroll","Then the trial recommends the tried pair with the best estimated benefit among those judged acceptable."],
+[TRUTH,"Now uncover the simulated truth",'<span class="t">Orange pairs</span> are above the limit, a 30% risk of dose-limiting toxicity. The <span class="k">ringed pair</span> is the target, the most effective of the others. It received 26 of the 60 participants and was recommended; 6 received a pair above the limit.'],
+[MANY,"One trial can be lucky. Here are 5,000.",'Larger circles: recommended more often. The target: 24% of trials. The pair just below it: 23%. All pairs <span class="t">above the limit</span> together: 5%.']];
+CAPS.forEach((c,i)=>{const d=document.createElement("div");d.className="c";d.innerHTML=`<h2>${c[1]}</h2><p>${c[2]}</p>`;$("cap").appendChild(d);c.el=d;c.end=i+1<CAPS.length?CAPS[i+1][0]:1e9});
+// ---- state at each step
+const X=[0,2.5,5,7.5,10],Y=[0,25,50,75,100],col=j=>X.indexOf(D.levels[j][0]),rowi=j=>Y.indexOf(D.levels[j][1]),NP=D.levels.length;
+const adm=c=>c<=1?[]:c>=NC+1?adm(NC):c<3?[]:D.dec[c-3].adm;            // pairs open to cohort c
+const look=c=>c<2?null:D.looks[Math.min(c,NC)-2];                       // estimates after cohort c
+const people=[];D.cohorts.forEach((k,i)=>k.dlt.forEach((v,m)=>people.push({c:i+1,m,j:k.pair,dlt:v})));
+{const seen={};people.forEach(p=>{p.k=seen[p.j]=(seen[p.j]??-1)+1})}
+const tot={};people.forEach(p=>tot[p.j]=(tot[p.j]||0)+1);
+const shadeStops=[[239,245,248],[190,214,225],[122,166,187],[63,116,142]];
+const shade=m=>{let u=clamp((m+3)/18)*3,i=Math.min(2,Math.floor(u)),f=u-i;return shadeStops[i].map((v,k)=>lerp(v,shadeStops[i+1][k],f))};
+// ---- drawing
+const gTile=el("g"),gTruth=el("g"),gAx=el("g"),gLine=el("g"),gMark=el("g"),gMany=el("g"),gBars=el("g"),gTray=el("g"),gDots=el("g"),gTop=el("g");
+const tiles=[],truth=[],circ=[];
+for(let j=0;j<NP;j++){tiles[j]=el("rect",{rx:7},gTile);truth[j]=el("rect",{rx:7,fill:TOX,"fill-opacity":.13,stroke:TOX,"stroke-opacity":.55},gTruth);circ[j]=el("circle",{fill:D.above[j]?TOX:BLUE,"fill-opacity":.88},gMany)}
+const lines=[];const allowedKey=c=>adm(c).join();
+const uniq=[];for(let c=3;c<=NC;c++){const k=allowedKey(c);if(!uniq.length||uniq[uniq.length-1].k!==k)uniq.push({k,c,adm:adm(c),e:el("path",{fill:"none",stroke:INK,"stroke-width":2.2,"stroke-linejoin":"round"},gLine)})}
+const target=el("rect",{rx:10,fill:"none",stroke:INK,"stroke-width":3},gTop),chosen=el("rect",{rx:9,fill:"none",stroke:INK,"stroke-width":2.6},gMark);
+const closedJ=[...new Set(D.given_up_seq.split(" ").map(s=>+s.split("@")[0]))],closed=closedJ.map(()=>el("path",{stroke:TOX,"stroke-width":1.7,"stroke-opacity":.8,"stroke-linecap":"round",fill:"none"},gMark));
+const ax={x:X.map(()=>el("text",{"text-anchor":"middle"},gAx)),y:Y.map(()=>el("text",{"text-anchor":"end"},gAx)),xl:el("text",{"text-anchor":"middle"},gAx),yl:el("text",{"text-anchor":"middle"},gAx)};
+ax.x.forEach((e,i)=>e.textContent=X[i]);ax.y.forEach((e,i)=>e.textContent=Y[i]);ax.xl.textContent="Aroxybutynin (mg)";ax.yl.textContent="Atomoxetine (mg)";
+const trayT=el("text",{},gTray),dots=people.map(()=>el("circle",{},gDots)),waves=people.map(p=>p.dlt?el("circle",{fill:"none",stroke:TOX,"stroke-width":1.6},gDots):null);
+const tag=(txt,anchor="start")=>{const g=el("g",{},gTop);const a=el("path",{fill:"none",stroke:"#53616b","stroke-width":1},g),t=el("text",{"text-anchor":anchor,style:"fill:#20272b;font-weight:600"},g);t.textContent=txt;return{g,a,t}};
+// the decision of cohort 17: the pair rated best so far against the pair chosen
+const dq=D.dec[14],A=D.looks[14].pick,B=D.cohorts[16].pair,cand=[A,B].map((j,i)=>({j,name:i?"Untried pair":"Best acceptable pair so far",f:dq.first[j],s:dq.second[j],n:el("text",{style:"fill:#20272b;font-weight:600"},gBars),b1:el("rect",{fill:BLUE},gBars),b2:el("rect",{fill:LEARN},gBars),ring:el("rect",{rx:9,fill:"none",stroke:INK,"stroke-width":2.2,"stroke-dasharray":"5 4"},gMark),lab:el("text",{"text-anchor":"middle",style:"fill:#20272b;font-weight:700;font-size:15px"},gMark)}));
+let G;                                                                   // geometry
+function layout(){
+ const r=$("stage").getBoundingClientRect(),W=r.width,H=r.height,wide=W>640;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+ if(!wide)$("cap").style.cssText=`left:14px;top:12px;width:${W-28}px;height:100px`;
+ const lm=wide?66:50,bm=wide?50:42,gap=wide?7:5,capH=wide?0:Math.max(...CAPS.map(c=>c.el.offsetHeight))+22,trayH=wide?0:56;
+ const cell=Math.min((H-(wide?26:8)-bm-capH-trayH)/5,((wide?W*.56:W-14)-lm)/5),x0=wide?lm:(W-(lm+5*cell))/2+lm-4,y0=wide?(H-bm-5*cell)/2+4:capH;
+ G={W,H,wide,cell,gap,x0,y0,side:cell-gap,cx:j=>x0+(col(j)+.5)*cell,cy:j=>y0+(4.5-rowi(j))*cell,px:x0+5*cell+(wide?40:0)};
+ const pw=wide?W-G.px-28:W-28;if(wide)$("cap").style.cssText=`left:${G.px}px;top:${y0+2}px;width:${pw}px;height:220px`;
+ G.pw=pw;
+ // tray: 60 waiting participants
+ G.per=wide?15:30;G.ts=wide?Math.min(24,pw/15):(W-28)/30;G.tx=wide?G.px+5.4:14+G.ts/2;G.ty=wide?y0+5*cell-3.4*G.ts:H-14-G.ts;G.r=wide?5.4:Math.min(4.1,cell*.068);G.tr=wide?5.4:3.9;
+ set(trayT,{x:G.tx-G.tr,y:G.ty-(wide?20:13)});
+ for(let j=0;j<NP;j++){const b={x:G.cx(j)-G.side/2,y:G.cy(j)-G.side/2,width:G.side,height:G.side};set(tiles[j],b);set(truth[j],b);set(circ[j],{cx:G.cx(j),cy:G.cy(j)})}
+ ax.x.forEach((e,i)=>set(e,{x:x0+(i+.5)*cell,y:y0+5*cell+17}));ax.y.forEach((e,i)=>set(e,{x:x0-8,y:y0+(4.5-i)*cell+4}));
+ set(ax.xl,{x:x0+2.5*cell,y:y0+5*cell+(wide?39:35)});const yx=x0-(wide?48:38);set(ax.yl,{x:yx,y:y0+2.5*cell,transform:`rotate(-90 ${yx} ${y0+2.5*cell})`});
+ uniq.forEach(u=>u.e.setAttribute("d",outline(u.adm)));
+ const box=(e,j,g)=>set(e,{x:G.cx(j)-G.side/2-g,y:G.cy(j)-G.side/2-g,width:G.side+2*g,height:G.side+2*g});
+ box(target,D.target,3.5);cand.forEach(c=>{box(c.ring,c.j,1);set(c.lab,{x:G.cx(c.j)})});G.box=box;
+ closed.forEach((e,i)=>{const j=closedJ[i],q=G.side*.1,x=G.cx(j),y=G.cy(j)-(j===closedJ[0]?G.side*.32:0),k=q;e.setAttribute("d",`M${x-k} ${y-k}L${x+k} ${y+k}M${x+k} ${y-k}L${x-k} ${y+k}`)});
+ // bars of the decision
+ const bx=wide?G.px:14,bw=wide?pw:W-28,mx=Math.max(...cand.map(c=>c.f+c.s)),by=wide?y0+CAPS[7].el.offsetHeight+48:H-46,bh=wide?20:9,dy=wide?58:28;G.bars={bx,bw,mx,by,bh,dy};
+ cand.forEach((c,i)=>{const y=by+i*dy;set(c.n,{x:bx,y:y-(wide?9:5)});c.n.textContent=(i?"B  ":"A  ")+c.name;set(c.b1,{x:bx,y,height:bh});set(c.b2,{y,height:bh})});
+}
+// outline of a set of cells, as one closed path per boundary loop (the no-drug corner is drawn inside)
+function outline(a){
+ const on=new Set(a.map(j=>col(j)+","+rowi(j)));on.add("0,0");const E=new Map(),add=(p,q)=>E.set(p.join(),q);
+ for(const k of on){const[i,r]=k.split(",").map(Number);if(!on.has(i+","+(r-1)))add([i,r],[i+1,r]);if(!on.has((i+1)+","+r))add([i+1,r],[i+1,r+1]);if(!on.has(i+","+(r+1)))add([i+1,r+1],[i,r+1]);if(!on.has((i-1)+","+r))add([i,r+1],[i,r])}
+ let d="";while(E.size){let k=E.keys().next().value,P=[];while(E.has(k)){const q=E.get(k);E.delete(k);P.push(k.split(",").map(Number));k=q.join()}
+  P=P.filter((p,i)=>{const a=P[(i+P.length-1)%P.length],b=P[(i+1)%P.length];return!((a[0]===p[0]&&b[0]===p[0])||(a[1]===p[1]&&b[1]===p[1]))});
+  const Q=P.map(p=>[G.x0+p[0]*G.cell,G.y0+(5-p[1])*G.cell]),R=9;Q.forEach((p,i)=>{const a=Q[(i+Q.length-1)%Q.length],b=Q[(i+1)%Q.length],u=(m,n)=>{const l=Math.hypot(n[0]-m[0],n[1]-m[1]);return[m[0]+(n[0]-m[0])*R/l,m[1]+(n[1]-m[1])*R/l]},s=u(p,a),e=u(p,b);d+=`${i?"L":"M"}${s[0]} ${s[1]}Q${p[0]} ${p[1]} ${e[0]} ${e[1]}`});d+="Z"}
+ return d}
+const HEX=[];for(let r=-4;r<=4;r++)for(let q=-5;q<=5;q++)HEX.push([q+.5+(r&1?.5:0),r*.866]);HEX.sort((a,b)=>Math.hypot(...a)-Math.hypot(...b)||Math.abs(a[1])-Math.abs(b[1])||a[0]-b[0]||a[1]-b[1]);
+const seat=(j,k)=>{const g=G.r*2+(G.wide?1.6:.9);return[G.cx(j)+HEX[k][0]*g,G.cy(j)+HEX[k][1]*g]};
+const tray=i=>[G.tx+(i%G.per)*G.ts,G.ty+Math.floor(i/G.per)*G.ts];
+// ---- moments inside one cohort
+const PICK=c=>c===17?.62:c===3?.42:c===4?.38:.05,FLY=c=>c===17?.68:c===3?.5:c===4?.48:c===14||c===24?.12:.16,LAND=c=>c===17?.8:c===3?.68:c===4?.66:c===14||c===24?.3:.62;
+const tm=(c,f)=>st[c]+f*dur[c];
+let now=0;
+function render(t){
+ now=t;let cur=0;for(let c=1;c<=NC;c++)if(t>=st[c])cur=c;
+ const uT=ease(ramp(t,TRUTH,TRUTH+1)),uM=ease(ramp(t,MANY,MANY+1)),uM2=t-MANY;
+ // tiles: the estimates and the allowed set change just after the participants land
+ let cA=cur,mix=0;if(cur>=2){mix=ease(ramp(t,tm(cur,LAND(cur)),tm(cur,LAND(cur))+Math.min(.7,dur[cur]*.36)))}
+ const LA=look(cur-1),LB=look(cur),sA=cur>=1?(cur===3?adm(3):adm(cur)):[],sB=cur>=2?(cur>=NC?adm(NC):adm(cur+1)):[],first=ramp(t,st[3],st[3]+.7);
+ for(let j=0;j<NP;j++){
+  const inA=sA.includes(j)?(cur===3?1:1):0,inB=sB.includes(j)?1:0;let o=lerp(inA,inB,mix);if(cur===2)o=0;if(cur===3)o=lerp(ease(first),inB,mix)*(inA||inB?1:0);if(cur===3&&!inA)o=inB*mix;if(cur<2)o=0;
+  const mu=LA&&LB?lerp(LA.mu[j],LB.mu[j],mix):(LB||{mu:[]}).mu[j]??-3,c=shade(mu),f=o*(1-uM);
+  const F=c.map(v=>Math.round(lerp(255,v,f)));set(tiles[j],{fill:`rgb(${F})`,stroke:"#d5dde1","stroke-width":1});
+  set(truth[j],{opacity:D.above[j]?uT*ease(ramp(t,TRUTH+.06*(col(j)+rowi(j)),TRUTH+.06*(col(j)+rowi(j))+.6)):0});
+  const n=D.rec5000[j]||0;circ[j].setAttribute("r",G.side*.47*Math.sqrt(n/Math.max(...Object.values(D.rec5000)))*ease(ramp(uM2,.7+.05*(col(j)+rowi(j)),1.7+.05*(col(j)+rowi(j)))));
+ }
+ const key=(cur>=2&&mix>.5)?allowedKey(Math.min(cur+1,NC)):allowedKey(cur);
+ uniq.forEach((u,i)=>{let o=0;if(cur>=3){const kA=uniqAt(cur),kB=uniqAt(Math.min(cur+1,NC));o=i===kA&&i===kB?1:i===kA?1-mix:i===kB?mix:0;if(cur===3)o*=1;if(cur===3&&i===kA)o*=ease(first)}u.e.setAttribute("opacity",o*(1-ease(ramp(t,END+.2,END+1))))});
+ // chosen pair
+ let co=0;if(cur>=1){const j=D.cohorts[cur-1].pair;G.box(chosen,j,1);co=ramp(t,tm(cur,PICK(cur)),tm(cur,PICK(cur))+.18)*(1-ramp(t,tm(cur,LAND(cur))+.1,tm(cur,LAND(cur))+.4));if(cur===3||cur===4||cur===17){const p=ramp(t,tm(cur,PICK(cur)),tm(cur,PICK(cur))+.5);G.box(chosen,j,1+9*(1-ease(p)))}}
+ chosen.setAttribute("opacity",cur<=2?0:co);
+ // participants
+ people.forEach((p,i)=>{const t0=tm(p.c,FLY(p.c))+p.m*.09,t1=tm(p.c,LAND(p.c))-.02+p.m*.05,u=ease(ramp(t,t0,t1)),a=tray(i),b=seat(p.j,p.k),h=Math.sin(Math.PI*u)*(G.wide?-34:-10),d=p.dlt&&t>t1+.05;
+  set(dots[i],{cx:lerp(a[0],b[0],u),cy:lerp(a[1],b[1],u)+h,r:lerp(G.tr,G.r,u)*(d?1.06:1),fill:d?TOX:INK,stroke:"#fff","stroke-width":1,opacity:1-uM});
+  if(waves[i]){const w=ramp(t,t1+.05,t1+.85);set(waves[i],{cx:b[0],cy:b[1],r:G.r+w*G.side*.42,opacity:w>0&&w<1?(1-w)*.9:0})}});
+ const left=60-people.filter((p,i)=>t>=tm(p.c,FLY(p.c))).length;trayT.textContent=left?`${left} participants to enroll`:"";trayT.setAttribute("opacity",1-barsO(t)*(G.wide?0:1));
+ gTray.setAttribute("opacity",1);dots.forEach((e,i)=>{if(!G.wide&&t<tm(people[i].c,FLY(people[i].c))&&barsO(t)>0)e.setAttribute("opacity",1-barsO(t))});
+ // pairs closed after cohort 14
+ const x14=ease(ramp(t,tm(14,LAND(14))+.75,tm(14,LAND(14))+1.35));closed.forEach(e=>e.setAttribute("opacity",x14*(1-uT)));
+ // the decision of cohort 17
+ const o=barsO(t),b=G.bars,q=t-st[17];gBars.setAttribute("opacity",o);
+ cand.forEach((c,i)=>{const k=b.bw/b.mx,w1=c.f*k*ease(ramp(q,1.1,1.9)),w2=c.s*k*ease(ramp(q,2.5,3.9));c.b1.setAttribute("width",Math.max(0,w1));set(c.b2,{x:b.bx+c.f*k,width:Math.max(0,w2)});
+  const v=o*(1-ramp(t,tm(17,PICK(17)),tm(17,PICK(17))+.3)*(i?1:.999));c.ring.setAttribute("opacity",ramp(q,.3,.7)*v);set(c.lab,{opacity:ramp(q,.3,.7)*o*(1-ramp(t,tm(17,FLY(17)),tm(17,FLY(17))+.2)),y:G.cy(c.j)+(i?5:G.wide?-G.side*.27:-G.r-4.5)});c.lab.textContent=i?"B":"A"});
+ target.setAttribute("opacity",ease(ramp(t,TRUTH+1.1,TRUTH+1.7)));
+ CAPS.forEach(c=>{c.el.style.opacity=c[0]===0?1-ramp(t,c.end-.3,c.end-.05):ramp(t,c[0],c[0]+.35)*(1-ramp(t,c.end-.3,c.end-.05))});
+ const s=$("seek");s.value=Math.round(1000*t/TOTAL);s.style.setProperty("--p",100*t/TOTAL+"%");s.setAttribute("aria-valuetext",(CAPS.filter(c=>t>=c[0]).pop()||CAPS[0])[1]);
+ CH.forEach((c,i)=>c.b.classList.toggle("on",t>=c.t-.01&&(i+1>=CH.length||t<CH[i+1].t-.01)));
+}
+const uniqAt=c=>{let k=0;uniq.forEach((u,i)=>{if(u.c<=c)k=i});return k};
+const barsO=t=>ramp(t,st[17]+.3,st[17]+.8)*(1-ramp(t,tm(17,FLY(17))-.35,tm(17,FLY(17))-.05));
+// ---- controls
+const CH=[["Start",0],["Safety rules",st[3]],["A key choice",st[17]],["The truth",TRUTH],["5,000 trials",MANY]].map(([n,t],i)=>{const b=document.createElement("button");b.type="button";b.className="ch"+(i===1||i===3?" opt":"");b.textContent=n;const p=100*t/TOTAL;b.style.left=i?p+"%":"0";if(i>0&&i<4)b.style.transform="translateX(-12%)";if(i===4){b.style.left="auto";b.style.right="0"}b.onclick=()=>{go(t+(i?.02:0));play(!RM)};$("bar").appendChild(b);return{t,b}});
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;let on=false,last=0,raf=0,touched=false;
+const icon=()=>{const e=now>=TOTAL-.01;$("play").innerHTML=on?'<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 1.5h3v11h-3zM8.5 1.5h3v11h-3z" fill="currentColor"/></svg>':e?'<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11.6 4.4A5.3 5.3 0 1 0 12.3 7" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12.6 1.2v4H8.6z" fill="currentColor"/></svg>':'<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.2 12.4 7 3 12.8z" fill="currentColor"/></svg>';$("play").setAttribute("aria-label",on?"Pause":e?"Replay":"Play")};
+function go(t){render(clamp(t,0,TOTAL));icon()}
+function tick(ts){if(!on)return;const d=clamp((ts-last)/1000,0,.25);last=Math.max(last,ts);const n=now+d;if(n>=TOTAL){on=false;go(TOTAL);return}render(n);raf=requestAnimationFrame(tick)}
+function play(v){on=v;cancelAnimationFrame(raf);if(v){if(now>=TOTAL-.01)render(0);last=performance.now();raf=requestAnimationFrame(tick)}icon()}
+$("play").onclick=()=>{touched=true;play(!on)};$("seek").oninput=e=>{touched=true;play(false);go(TOTAL*e.target.value/1000)};
+// the page font, when the figure sits in the site
+try{const P=parent.document;if(P!==document)for(const s of P.styleSheets){let R;try{R=s.cssRules}catch{continue}for(const r of R)if(r instanceof parent.CSSFontFaceRule&&/^["']?Geist["']?$/.test(r.style.getPropertyValue("font-family").trim())){const y=document.createElement("style");y.textContent=r.cssText.replace(/url\((["']?)([^)"']+)\1\)/g,(m,q,u)=>`url("${new URL(u,s.href||P.baseURI)}")`);document.head.appendChild(y)}}}catch{}
+layout();render(RM?TRUTH+3:0);icon();document.fonts.ready.then(()=>{layout();render(now)});document.fonts.onloadingdone=()=>{layout();render(now)};
+new ResizeObserver(()=>{layout();render(now)}).observe($("stage"));
+if(!RM)new IntersectionObserver(es=>{const v=es[es.length-1].intersectionRatio>=.55;if(!touched){if(v&&!on&&now<TOTAL-.01)play(true);else if(!v&&on)play(false)}else if(!v&&on)play(false)},{threshold:[0,.55,1]}).observe($("stage"));
+window.__t={go,play,TOTAL,st,TRUTH,MANY,get now(){return now}};
+</script>
+</body>
+</html>
