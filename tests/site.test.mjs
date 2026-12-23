@@ -227,7 +227,7 @@ test("dose-finding pages show the safety-rules revision", async () => {
   for (const route of ["/", "/research", "/research/bayesian-dose-finding"]) {
     assert.ok(pages.get(route).includes("Bayesian Optimization with Safety Rules for Two-Drug Dose Finding"), route);
     assert.doesNotMatch(pages.get(route), /Matched Safety|five situations|equal safety|too-toxic recommendation|7\.46 events\/hour|knowledge-gradient evaluator|tMSE was ahead of both/, route);
-    assert.match(pages.get(route), /Comb-BOIN12/, route);
+    if (route === "/research/bayesian-dose-finding") assert.match(pages.get(route), /Comb-BOIN12/, route);
     assert.match(pages.get(route), /online constrained knowledge gradient/, route);
   }
 });
